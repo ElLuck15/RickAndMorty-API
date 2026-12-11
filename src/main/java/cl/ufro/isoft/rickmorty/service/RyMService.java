@@ -27,7 +27,7 @@ public class RyMService {
                 .accept(MediaType.APPLICATION_JSON).retrieve()
                 .body(PersonajesDTO.class);
         List<PersonajesNDTO> personajesDTOs = personajes.results()
-                .stream().filter(x -> x.status().equals("unknown")).toList();
+                .stream().filter(x -> x.status().equals("unknown") && x.id()<101).toList();
         return personajesDTOs.stream()
                 .map(x -> new PersonajePerdidoDTO(x.id(), x.name(),
                         x.gender(), x.location().name(),
