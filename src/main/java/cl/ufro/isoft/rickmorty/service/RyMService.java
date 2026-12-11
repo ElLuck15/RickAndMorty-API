@@ -1,4 +1,4 @@
-package cl.ufro.isoft.rickmorty.services;
+package cl.ufro.isoft.rickmorty.service;
 
 import java.util.Comparator;
 import java.util.List;

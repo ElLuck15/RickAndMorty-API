@@ -1,4 +1,4 @@
-package cl.ufro.isoft.rickmorty.controllers;
+package cl.ufro.isoft.rickmorty.controller;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -8,7 +8,7 @@ import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.client.HttpClientErrorException;
 
 import cl.ufro.isoft.rickmorty.dto.CharacterSpecies;
-import cl.ufro.isoft.rickmorty.services.RyMService;
+import cl.ufro.isoft.rickmorty.service.RyMService;
 
 @RestController
 public class RyMController {
