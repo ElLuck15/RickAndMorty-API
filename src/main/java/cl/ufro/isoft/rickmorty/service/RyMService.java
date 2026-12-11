@@ -6,6 +6,8 @@ import java.util.List;
 import org.springframework.stereotype.Service;
 
 import cl.ufro.isoft.rickmorty.client.RyMApiClient;
+import cl.ufro.isoft.rickmorty.dto.EpisodeSummary;
+import cl.ufro.isoft.rickmorty.dto.EpisodeSummary.RyMEpisodeApiResponse;
 import cl.ufro.isoft.rickmorty.dto.CharacterSpecies;
 import cl.ufro.isoft.rickmorty.dto.CharacterSpecies.PersonajeFrecuente;
 import cl.ufro.isoft.rickmorty.dto.CharacterSpecies.RyMApiResponse.RyMCharacter;
@@ -18,6 +20,19 @@ public class RyMService {
         this.apiClient = apiClient;
     }
 
+    public List<EpisodeSummary> getEpisodesBySeason(int season) {
+        List<RyMEpisodeApiResponse.RyMEpisode> rawEpisodes = apiClient.getEpisodesBySeason(season);
+
+        return rawEpisodes.stream()
+                .map(ep -> new EpisodeSummary(
+                        ep.getEpisode(),
+                        ep.getName(),
+                        ep.getAirDate(),
+                        ep.getCharacters() != null ? ep.getCharacters().size() : 0
+                ))
+                .toList();
+    }
+}
     public CharacterSpecies getSpeciesStats(String species) {
         List<RyMCharacter> characters = apiClient.getAllCharactersBySpecies(species);
 
