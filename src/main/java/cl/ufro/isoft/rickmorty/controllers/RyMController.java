@@ -1,23 +1,32 @@
 package cl.ufro.isoft.rickmorty.controllers;
 
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.client.HttpClientErrorException;
 
-import cl.ufro.isoft.rickmorty.client.RyMApiClient;
 import cl.ufro.isoft.rickmorty.dto.CharacterSpecies;
+import cl.ufro.isoft.rickmorty.services.RyMService;
 
 @RestController
 public class RyMController {
-    private final RyMApiClient ryMApiClient;
+    private final RyMService ryMService;
 
-    public RyMController(RyMApiClient ryMApiClient){
+    public RyMController(RyMService ryMService){
         super();
-        this.ryMApiClient = ryMApiClient;
+        this.ryMService = ryMService;
     }
 
-    @GetMapping("/characters/species-dominance/{identificador}")
-    public CharacterSpecies obtenerEspecies(@PathVariable String identificador){
-        return ryMApiClient.obtenerEspecies(identificador);
+    @GetMapping("/characters/species-dominance/{species}")
+    public ResponseEntity<?> getSpeciesSummary(@PathVariable String species) {
+        try {
+            CharacterSpecies result = ryMService.getSpeciesStats(species);
+            return ResponseEntity.ok(result);
+        } catch (HttpClientErrorException.NotFound e) {
+            return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                    .body("No se encontraron personajes para la especie: " + species);
+        }
     }
 }
