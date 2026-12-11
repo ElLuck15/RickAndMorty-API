@@ -1,0 +1,13 @@
+services:
+  app:
+    build: .
+    container_name: rickmorty-api
+    env_file:
+      - .env
+    ports:
+      - "${APP_PORT:-3001}:${APP_PORT:-3001}"
+    environment:
+      - SERVER_PORT=${APP_PORT:-3001}
+      - SPRING_PROFILES_ACTIVE=${APP_ENV:-dev}
+    restart: unless-stopped
+
