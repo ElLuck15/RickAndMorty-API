@@ -25,5 +25,5 @@ Complete esta tabla antes de comenzar:
 
 | Integrante | Usuario GitHub | Desafíos |
 |------------|----------------|----------|
-|            |                | 1 y 3    |
-|            |                | 2 y 4    |
+|Sebastián Romero Lück|ElLuck15| 1 y 3 |
+|Maximiliano Rivas Cuevas|MaxiRivasCuevas| 2 y 4 |
