@@ -11,6 +11,12 @@ import cl.ufro.isoft.rickmorty.dto.EpisodeSummary.RyMEpisodeApiResponse;
 @Component
 public class RyMApiClient {
     private static final String EPISODE_BASE_URL = "https://rickandmortyapi.com/api/episode/?episode=";    
+import cl.ufro.isoft.rickmorty.dto.CharacterSpecies.RyMApiResponse;
+import cl.ufro.isoft.rickmorty.dto.CharacterSpecies.RyMApiResponse.RyMCharacter;
+
+@Component
+public class RyMApiClient {
+    private static final String species_URL = "https://rickandmortyapi.com/api/character/?species=";
     private final RestTemplate restTemplate;
 
     public RyMApiClient() {
@@ -26,6 +32,14 @@ public class RyMApiClient {
             RyMEpisodeApiResponse response = restTemplate.getForObject(nextUrl, RyMEpisodeApiResponse.class);
             if (response != null && response.getResults() != null) {
                 allEpisodes.addAll(response.getResults());
+    public List<RyMCharacter> getAllCharactersBySpecies(String species) {
+        List<RyMCharacter> allCharacters = new ArrayList<>();
+        String nextUrl = species_URL + species;
+
+        while (nextUrl != null) {
+            RyMApiResponse response = restTemplate.getForObject(nextUrl, RyMApiResponse.class);
+            if (response != null && response.getResults() != null) {
+                allCharacters.addAll(response.getResults());
                 nextUrl = (response.getInfo() != null) ? response.getInfo().getNext() : null;
             } else {
                 nextUrl = null;
@@ -33,5 +47,6 @@ public class RyMApiClient {
         }
 
         return allEpisodes;
+        return allCharacters;
     }
 }
