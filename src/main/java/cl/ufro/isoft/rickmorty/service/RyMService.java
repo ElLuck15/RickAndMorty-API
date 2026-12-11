@@ -1,18 +1,25 @@
 package cl.ufro.isoft.rickmorty.service;
 
+import java.util.Arrays;
 import java.util.List;
-import java.util.stream.Collector;
+import java.util.stream.IntStream;
 
+import org.springframework.core.ParameterizedTypeReference;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestClient;
 import org.springframework.web.client.RestClient.Builder;
-
+import org.springframework.web.server.ResponseStatusException;
+import cl.ufro.isoft.rickmorty.dto.CensoDTO;
+import cl.ufro.isoft.rickmorty.dto.EstadoResidentesDTO;
 import cl.ufro.isoft.rickmorty.dto.PersonajePerdidoDTO;
 import cl.ufro.isoft.rickmorty.dto.PersonajesDTO;
-import cl.ufro.isoft.rickmorty.dto.PersonajesNDTO;;
+import cl.ufro.isoft.rickmorty.dto.PersonajesNDTO;
+import cl.ufro.isoft.rickmorty.dto.UbicacionDTO;
 
 @Service
+
 public class RyMService {
     private final RestClient restClient;
 
@@ -35,10 +42,45 @@ public class RyMService {
                 .toList();
     }
 
-    /*
-     * public PersonajePerdidoDTO miMetodo(int id) {
-     * return restClient.get().uri("/posts/{id}", id)
-     * .accept(MediaType.APPLICATION_JSON).retrieve().body(MiDTO.class);
-     * }
-     */
+    public CensoDTO censoUbicacionS(int id) {
+        UbicacionDTO location = restClient.get().uri("/location/{id}", id)
+                .accept(MediaType.APPLICATION_JSON)
+                .retrieve()
+                .onStatus(status -> status.value() == 404, (req, res) -> {
+                    throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Ubicación no encontrada");
+                })
+                .body(UbicacionDTO.class);
+
+        List<String> residentUrls = location.residents();
+        if (residentUrls == null || residentUrls.isEmpty()) {
+            return new CensoDTO(
+                    location.id(),
+                    location.name(),
+                    location.type(),
+                    location.dimension(),
+                    0,
+                    new EstadoResidentesDTO(0L, 0L, 0L));
+        }
+
+        List<String> ids = residentUrls.stream()
+                .map(x -> x.substring(x.lastIndexOf('/') + 1))
+                .toList();
+
+        List<PersonajesNDTO> residents = restClient.get()
+                .uri("/character/[" + String.join(",", ids) + "]")
+                .accept(MediaType.APPLICATION_JSON).retrieve()
+                .body(new ParameterizedTypeReference<List<PersonajesNDTO>>() {});
+
+        long alive = residents.stream().filter(r -> "Alive".equals(r.status())).count();
+        long dead = residents.stream().filter(r -> "Dead".equals(r.status())).count();
+        long unknown = residents.stream().filter(r -> "unknown".equals(r.status())).count();
+
+        return new CensoDTO(
+                location.id(),
+                location.name(),
+                location.type(),
+                location.dimension(),
+                residentUrls.size(),
+                new EstadoResidentesDTO(alive, dead, unknown));
+    }
 }

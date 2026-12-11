@@ -8,6 +8,10 @@ import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
+import org.springframework.web.client.HttpClientErrorException;
+import org.springframework.web.client.HttpClientErrorException.NotFound;
+
+import cl.ufro.isoft.rickmorty.dto.CensoDTO;
 import cl.ufro.isoft.rickmorty.dto.PersonajePerdidoDTO;
 import cl.ufro.isoft.rickmorty.service.RyMService;
 
@@ -22,5 +26,14 @@ public class RyMController {
     @GetMapping("characters/lost")
     public ResponseEntity<List<PersonajePerdidoDTO>> personajesPerdidoC() {
         return ResponseEntity.ok(miService.personajesPerdidoS());
+    }
+
+    @GetMapping("/locations/{id}/census")
+    public ResponseEntity<CensoDTO> censoUbicacionC(@PathVariable int id) {
+        try {
+            return ResponseEntity.ok(miService.censoUbicacionS(id));
+        } catch (NotFound e) {
+            return ResponseEntity.notFound().build();
+        }
     }
 }
